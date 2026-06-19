@@ -1,0 +1,43 @@
+flowchart LR
+  subgraph LAN["Reseau local / poste administrateur"]
+    Admin["Administrateur SOC\nNavigateur + SSH"]
+  end
+
+  subgraph Host["Serveur Linux Ubuntu\nIP : 192.168.0.244"]
+    UFW["Pare-feu UFW\nPorts autorises : 22, 443, 3001, 8080"]
+
+    subgraph MiniSOC["Projet mini-soc-m1"]
+      Nginx["m1tech-nginx\nHTTP 8080 -> 80"]
+      Kuma["m1tech-uptime-kuma\nHTTP 3001"]
+      DB["m1tech-mariadb\n3306 interne Docker"]
+    end
+
+    subgraph WazuhOfficial["Stack officielle Wazuh single-node"]
+      WDash["single-node-wazuh.dashboard\nHTTPS 443 -> 5601"]
+      WManager["single-node-wazuh.manager\n1514/1515/55000"]
+      WIndexer["single-node-wazuh.indexer\n9200 interne"]
+    end
+
+    Agent["wazuh-agent\nNom : kevin-vm\nID : 001"]
+    Logs["Journaux locaux\n/var/log/auth.log\nlogs Nginx"]
+  end
+
+  Admin -- "SSH 22" --> UFW
+  Admin -- "HTTP 8080" --> UFW
+  Admin -- "HTTP 3001" --> UFW
+  Admin -- "HTTPS 443" --> UFW
+
+  UFW --> Nginx
+  UFW --> Kuma
+  UFW --> WDash
+
+  Kuma -- "Sonde HTTP /health" --> Nginx
+  Kuma -- "Sonde HTTPS" --> WDash
+  Nginx -. "service applicatif" .-> DB
+
+  Agent -- "Collecte logs locaux" --> Logs
+  Agent -- "Evenements agent" --> WManager
+  WManager -- "Indexation" --> WIndexer
+  WDash -- "Consultation alertes" --> WManager
+  WDash -- "Requetes evenements" --> WIndexer
+

@@ -1,0 +1,46 @@
+# Journal des commandes principales
+
+## Preparation systeme
+sudo apt update
+sudo apt upgrade -y
+sudo apt install -y curl git ufw nmap
+chmod +x scripts/*.sh
+./scripts/install-docker.sh
+
+## Securisation
+sudo adduser socadmin
+sudo usermod -aG sudo socadmin
+./scripts/harden-linux.sh
+sudo ufw status verbose
+
+## Deploiement
+cp .env.example .env
+nano .env
+docker compose pull
+docker compose up -d
+docker ps
+docker compose logs --tail=100
+
+## Verification services
+ip a
+ss -tulpn
+curl -I http://localhost:8080
+curl -I http://localhost:3001
+curl -k -I https://localhost:5601
+
+## Supervision
+docker stop m1tech-nginx
+docker start m1tech-nginx
+
+## Evenements securite
+./scripts/generate-security-events.sh
+curl http://localhost:8080/admin-test
+nmap -sV -Pn 127.0.0.1
+ssh mauvaisuser@127.0.0.1
+
+## Collecte de preuves
+docker ps > logs/docker-ps.txt
+docker compose ps > logs/docker-compose-ps.txt
+sudo cp /var/log/auth.log logs/auth.log
+docker logs m1tech-nginx > logs/nginx-container.log
+

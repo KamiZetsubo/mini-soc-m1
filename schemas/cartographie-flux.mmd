@@ -1,0 +1,26 @@
+flowchart LR
+  Admin["Administrateur\nPoste client"] -- "SSH 22" --> SSH["SSH serveur Linux"]
+  Admin -- "HTTP 8080" --> Nginx["Nginx\nSite web"]
+  Admin -- "HTTP 3001" --> Kuma["Uptime Kuma"]
+  Admin -- "HTTPS 443" --> WDash["Wazuh Dashboard"]
+
+  Kuma -- "GET http://192.168.0.244:8080/health" --> Nginx
+  Kuma -- "GET https://192.168.0.244" --> WDash
+
+  Nginx -- "logs acces / erreurs 404" --> NginxLogs["Logs Nginx"]
+  SSH -- "authentifications SSH" --> AuthLogs["/var/log/auth.log"]
+  Nmap["Test Nmap local"] -- "scan ports 22,443,3001,8080,9200" --> Host["Serveur Linux"]
+
+  NginxLogs --> Agent["Wazuh Agent kevin-vm"]
+  AuthLogs --> Agent
+  Host --> Agent
+
+  Agent -- "evenements securite" --> WManager["Wazuh Manager"]
+  WManager -- "indexation" --> WIndexer["Wazuh Indexer"]
+  WDash -- "consultation alertes" --> WManager
+  WDash -- "lecture evenements" --> WIndexer
+
+  WManager --> SSHAlert["Alertes SSH\ninvalid user / failed password"]
+  WManager --> ReconAlert["Alertes potentielles\nreconnaissance / Nmap"]
+  WManager --> HTTPAlert["Traces HTTP\n404 admin-test / doesnotexist"]
+

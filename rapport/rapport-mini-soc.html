@@ -1,0 +1,450 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Rapport Mini SOC</title><style>
+@page { size: A4; margin: 16mm 14mm; }
+body { font-family: Arial, Helvetica, sans-serif; color: #1f2937; line-height: 1.45; font-size: 11pt; }
+h1 { color: #0f3d5e; font-size: 22pt; border-bottom: 2px solid #0f3d5e; padding-bottom: 8px; }
+h2 { color: #0f4c81; font-size: 17pt; margin-top: 26px; border-bottom: 1px solid #ccd6e0; padding-bottom: 4px; }
+h3 { color: #1f5f8b; font-size: 13pt; margin-top: 18px; }
+p { margin: 8px 0; }
+code { background: #eef2f7; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 10pt; }
+pre { background: #0f172a; color: #e5e7eb; padding: 10px; border-radius: 6px; white-space: pre-wrap; word-break: break-word; font-size: 9pt; }
+pre code { background: transparent; color: inherit; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 10pt; }
+th, td { border: 1px solid #cbd5e1; padding: 6px 8px; vertical-align: top; }
+th { background: #e8f1f8; color: #0f3d5e; }
+ul { margin-top: 6px; }
+figure { margin: 12px 0 18px; page-break-inside: avoid; }
+img { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; }
+figcaption { color: #64748b; font-size: 9pt; margin-top: 4px; text-align: center; }
+</style></head><body><h1>Rapport de projet - Deploiement et exploitation d&#x27;un mini SOC pour une PME</h1>
+<p><strong>Formation :</strong> M1 Infrastructures Reseaux &amp; Cybersecurite  </p>
+<p><strong>Projet :</strong> Hackathon Mini SOC  </p>
+<p><strong>Entreprise etudiee :</strong> M1Tech Solutions  </p>
+<p><strong>Auteur :</strong> Kevin  </p>
+<p><strong>Date :</strong> Juin 2026</p>
+<h2>Sommaire</h2>
+<p>1. Introduction  </p>
+<p>2. Analyse du besoin  </p>
+<p>3. Architecture proposee  </p>
+<p>4. Deploiement de l&#x27;infrastructure  </p>
+<p>5. Description des services  </p>
+<p>6. Securisation  </p>
+<p>7. Supervision et test de panne  </p>
+<p>8. Detection d&#x27;evenements de securite  </p>
+<p>9. Analyse d&#x27;incident  </p>
+<p>10. Perspectives d&#x27;evolution  </p>
+<p>11. Bonus  </p>
+<p>12. Conclusion</p>
+<h2>1. Introduction</h2>
+<p>M1Tech Solutions est une PME francaise de 80 collaborateurs specialisee dans le developpement de solutions logicielles pour le secteur industriel. L&#x27;entreprise souhaite renforcer sa posture de cybersecurite en mettant en place une premiere plateforme de supervision et de detection des incidents.</p>
+<p>Avant ce projet, les journaux etaient principalement consultes localement sur chaque serveur. Cette organisation rendait les investigations plus lentes et compliquait la detection rapide d&#x27;une panne ou d&#x27;un comportement suspect.</p>
+<p>L&#x27;objectif du projet est donc de deployer un mini SOC open source, adapte a une PME, permettant de superviser les services, centraliser des traces techniques, detecter certains evenements de securite et documenter les actions realisees.</p>
+<h2>2. Analyse du besoin</h2>
+<p>Les besoins principaux identifies sont :</p>
+<ul>
+<li>superviser la disponibilite des services critiques ;</li>
+<li>detecter les pannes rapidement ;</li>
+<li>centraliser les journaux utiles a l&#x27;investigation ;</li>
+<li>detecter des evenements de securite simples ;</li>
+<li>reduire la surface d&#x27;exposition ;</li>
+<li>fournir une documentation reproductible.</li>
+</ul>
+<p>Les outils retenus sont les suivants :</p>
+<table>
+<tr><th>Besoin</th><th>Solution retenue</th></tr>
+<tr><td>Service web de demonstration</td><td>Nginx</td></tr>
+<tr><td>Base de donnees metier</td><td>MariaDB</td></tr>
+<tr><td>Supervision de disponibilite</td><td>Uptime Kuma</td></tr>
+<tr><td>Detection et analyse securite</td><td>Wazuh</td></tr>
+<tr><td>Reproductibilite</td><td>Docker Compose</td></tr>
+<tr><td>Securisation de l&#x27;hote</td><td>UFW, SSH durci, permissions controlees</td></tr>
+</table>
+<p>Ces choix repondent aux contraintes du sujet : solutions open source, technologies courantes en entreprise, environnement Linux et deploiement documente.</p>
+<h2>3. Architecture proposee</h2>
+<p>L&#x27;infrastructure est deployee sur une machine Linux unique. L&#x27;adresse IP de la machine est :</p>
+<pre><code>
+192.168.0.244
+</code></pre>
+<p>Deux ensembles de services sont utilises :</p>
+<ul>
+<li>le projet <code>mini-soc-m1</code>, qui contient Nginx, MariaDB et Uptime Kuma ;</li>
+<li>la stack officielle <code>wazuh-docker/single-node</code>, utilisee pour Wazuh Manager, Wazuh Indexer et Wazuh Dashboard.</li>
+</ul>
+<h3>Plan d&#x27;adressage simplifie</h3>
+<table>
+<tr><th>Element</th><th>Adresse / Port</th></tr>
+<tr><td>Serveur Linux</td><td>192.168.0.244</td></tr>
+<tr><td>Nginx</td><td>http://192.168.0.244:8080</td></tr>
+<tr><td>Uptime Kuma</td><td>http://192.168.0.244:3001</td></tr>
+<tr><td>MariaDB</td><td>port 3306 interne Docker</td></tr>
+<tr><td>Wazuh Dashboard officiel</td><td>https://192.168.0.244</td></tr>
+<tr><td>Wazuh Manager</td><td>ports 1514, 1515, 55000</td></tr>
+<tr><td>Wazuh Indexer</td><td>port 9200 interne</td></tr>
+</table>
+<h3>Flux principaux</h3>
+<table>
+<tr><th>Source</th><th>Destination</th><th>Flux</th><th>Objectif</th></tr>
+<tr><td>Utilisateur</td><td>Nginx</td><td>HTTP 8080</td><td>Acces au site web</td></tr>
+<tr><td>Administrateur</td><td>Uptime Kuma</td><td>HTTP 3001</td><td>Supervision</td></tr>
+<tr><td>Administrateur</td><td>Wazuh Dashboard</td><td>HTTPS 443</td><td>Analyse securite</td></tr>
+<tr><td>Uptime Kuma</td><td>Nginx <code>/health</code></td><td>HTTP</td><td>Verification disponibilite</td></tr>
+<tr><td>Wazuh Dashboard</td><td>Wazuh Manager / Indexer</td><td>Flux internes Docker</td><td>Consultation des alertes</td></tr>
+<tr><td>Wazuh Manager</td><td>Wazuh Indexer</td><td>Flux internes Docker</td><td>Indexation des evenements</td></tr>
+</table>
+<p>Les schemas suivants ont ete realises avec Draw.io afin d&#x27;illustrer l&#x27;architecture reseau, l&#x27;architecture logique et la cartographie des flux.</p>
+<p><figure><img src="image-2.png" alt="ip a"><figcaption>ip a</figcaption></figure></p>
+<p><figure><img src="image-32.png" alt="schema reseau"><figcaption>schema reseau</figcaption></figure></p>
+<p><figure><img src="image-33.png" alt="schema logique"><figcaption>schema logique</figcaption></figure></p>
+<p><figure><img src="image-34.png" alt="cartographie des flux"><figcaption>cartographie des flux</figcaption></figure></p>
+<h2>4. Deploiement de l&#x27;infrastructure</h2>
+<h3>4.1 Preparation de la machine Linux</h3>
+<p>La machine Linux sert d&#x27;hote Docker. Elle est mise a jour et les outils de base sont installes.</p>
+<p>Commandes principales :</p>
+<pre><code>
+sudo apt update
+sudo apt upgrade -y
+sudo apt install -y curl git ufw nmap
+ip a
+cat /etc/os-release
+whoami
+</code></pre>
+<p><strong>Captures :</strong></p>
+<p><figure><img src="image-2.png" alt="ip a"><figcaption>ip a</figcaption></figure></p>
+<p><figure><img src="image-3.png" alt="lsb_release -a"><figcaption>lsb_release -a</figcaption></figure></p>
+<p><figure><img src="image-4.png" alt="whoami"><figcaption>whoami</figcaption></figure></p>
+<h3>4.2 Configuration de l&#x27;adresse IP statique</h3>
+<p>Afin de conserver des URLs stables pour les services du mini SOC, l&#x27;adresse IP de la VM a ete fixee en statique sur <code>192.168.0.244</code>. La configuration reseau est realisee avec Netplan sur l&#x27;interface principale <code>ens33</code>.</p>
+<p>Configuration appliquee :</p>
+<pre><code>
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    ens33:
+      dhcp4: false
+      addresses:
+        - 192.168.0.244/24
+      routes:
+        - to: default
+          via: 192.168.0.1
+      nameservers:
+        addresses:
+          - 8.8.8.8
+          - 1.1.1.1
+</code></pre>
+<p>Un ancien fichier Netplan issu de <code>cloud-init</code> a ete desactive afin d&#x27;eviter qu&#x27;une seconde adresse DHCP soit attribuee a l&#x27;interface. Apres application, la VM conserve l&#x27;adresse <code>192.168.0.244</code>, ce qui permet d&#x27;acceder de maniere stable a Nginx, Uptime Kuma et Wazuh.</p>
+<p>Commandes de verification :</p>
+<pre><code>
+ip -4 addr show ens33
+ip route show default
+ping -c 3 8.8.8.8
+</code></pre>
+<h3>4.3 Installation de Docker</h3>
+<p>Le script <code>scripts/install-docker.sh</code> automatise l&#x27;installation de Docker et Docker Compose. Il ajoute le depot Docker, installe Docker Engine, Docker CLI et le plugin Docker Compose, puis affiche les versions installees.</p>
+<p>Commandes :</p>
+<pre><code>
+cd ~/mini-soc-m1
+chmod +x scripts/*.sh
+./scripts/install-docker.sh
+</code></pre>
+<p>Apres installation, l&#x27;utilisateur <code>kevin</code> est ajoute au groupe <code>docker</code> afin de pouvoir executer Docker sans utiliser <code>sudo</code> a chaque commande.</p>
+<pre><code>
+sudo usermod -aG docker kevin
+sudo reboot
+</code></pre>
+<p>Apres redemarrage :</p>
+<pre><code>
+docker --version
+docker compose version
+groups
+</code></pre>
+<p><strong>Captures :</strong></p>
+<p><figure><img src="image.png" alt="docker --version"><figcaption>docker --version</figcaption></figure></p>
+<p><figure><img src="image-1.png" alt="docker compose version"><figcaption>docker compose version</figcaption></figure></p>
+<h3>4.4 Deploiement de Nginx, MariaDB et Uptime Kuma</h3>
+<p>Le dossier <code>mini-soc-m1</code> contient le fichier <code>docker-compose.yml</code> permettant de deployer les services applicatifs et la supervision.</p>
+<p>Services deployes :</p>
+<ul>
+<li><code>m1tech-nginx</code> : site web de demonstration ;</li>
+<li><code>m1tech-mariadb</code> : base de donnees metier ;</li>
+<li><code>m1tech-uptime-kuma</code> : supervision des services.</li>
+</ul>
+<p>Commandes :</p>
+<pre><code>
+cd ~/mini-soc-m1
+cp .env.example .env
+nano .env
+docker compose config
+docker compose up -d
+docker ps
+ss -tulpn
+</code></pre>
+<p>Le fichier <code>.env</code> contient les mots de passe et variables sensibles. Il ne doit pas etre depose publiquement avec de vrais secrets.</p>
+<p><strong>Captures :</strong></p>
+<p><figure><img src="image-5.png" alt="docker-compose services"><figcaption>docker-compose services</figcaption></figure></p>
+<p><figure><img src="image-7.png" alt="configuration MariaDB"><figcaption>configuration MariaDB</figcaption></figure></p>
+<p><figure><img src="image-35.png" alt="conteneurs actifs"><figcaption>conteneurs actifs</figcaption></figure></p>
+<p><figure><img src="image-36.png" alt="ports exposes"><figcaption>ports exposes</figcaption></figure></p>
+<h3>4.5 Deploiement de Wazuh avec la stack officielle</h3>
+<p>Une premiere tentative consistait a integrer Wazuh directement dans le <code>docker-compose.yml</code> du projet. Les conteneurs demarraient, mais le dashboard restait bloque sur l&#x27;initialisation de l&#x27;indexer. Les journaux indiquaient des problemes lies a TLS et a l&#x27;initialisation de securite de l&#x27;indexer.</p>
+<p>Pour obtenir une solution propre, la stack officielle <code>wazuh-docker</code> en mode <code>single-node</code> a ete utilisee. Cette stack genere les certificats necessaires et configure correctement les communications entre Wazuh Manager, Wazuh Indexer et Wazuh Dashboard.</p>
+<p>Commandes :</p>
+<pre><code>
+cd ~
+git clone https://github.com/wazuh/wazuh-docker.git -b v4.8.2
+cd ~/wazuh-docker/single-node
+docker compose -f generate-indexer-certs.yml run --rm generator
+docker compose up -d
+</code></pre>
+<p>La commande <code>generate-indexer-certs.yml</code> genere les certificats TLS utilises par les composants Wazuh. Sans cette etape, le dashboard peut rester indisponible ou afficher des erreurs de communication avec l&#x27;indexer.</p>
+<p>Apres le deploiement, les anciens conteneurs Wazuh issus de la premiere tentative ont ete arretes et supprimes afin de conserver une infrastructure propre. La stack finale contient donc les conteneurs officiels <code>single-node-wazuh.dashboard-1</code>, <code>single-node-wazuh.indexer-1</code> et <code>single-node-wazuh.manager-1</code>.</p>
+<h2>5. Description des services</h2>
+<h3>5.1 Nginx</h3>
+<p>Nginx represente le site web institutionnel de M1Tech Solutions. Le conteneur expose le port 80 en interne et le port 8080 sur la machine hote. Une page HTML simple est fournie dans <code>nginx/html/index.html</code>.</p>
+<p>Les permissions du dossier web ont ete verifiees pour permettre au processus Nginx de lire le contenu statique monte dans le conteneur.</p>
+<pre><code>
+cd ~/mini-soc-m1
+chmod 755 nginx
+chmod 755 nginx/html
+chmod 644 nginx/html/index.html
+docker restart m1tech-nginx
+</code></pre>
+<p>Les droits <code>755</code> sur les dossiers permettent a Nginx de parcourir l&#x27;arborescence. Le droit <code>644</code> sur <code>index.html</code> permet la lecture du fichier sans donner de droit d&#x27;ecriture inutile.</p>
+<p>URL de test :</p>
+<pre><code>
+http://192.168.0.244:8080
+</code></pre>
+<p><strong>Captures :</strong></p>
+<p><figure><img src="image-10.png" alt="page web"><figcaption>page web</figcaption></figure></p>
+<p><figure><img src="image-11.png" alt="curl -I http://localhost:8080"><figcaption>curl -I http://localhost:8080</figcaption></figure></p>
+<h3>5.2 MariaDB</h3>
+<p>MariaDB represente une base de donnees metier. Elle n&#x27;est pas exposee directement aux utilisateurs externes. Le fichier <code>mariadb/init/01-schema.sql</code> initialise une table <code>clients</code> avec quelques donnees de demonstration.</p>
+<p>Les permissions du dossier d&#x27;initialisation ont ete controlees afin que le conteneur puisse lire le script SQL au demarrage.</p>
+<pre><code>
+chmod 755 mariadb
+chmod 755 mariadb/init
+chmod 644 mariadb/init/01-schema.sql
+</code></pre>
+<p><strong>Capture :</strong></p>
+<p><figure><img src="image-12.png" alt="tabledb"><figcaption>tabledb</figcaption></figure></p>
+<h3>5.3 Uptime Kuma</h3>
+<p>Uptime Kuma est utilise pour superviser la disponibilite des services. Il permet de creer des sondes HTTP ou TCP et d&#x27;afficher l&#x27;etat des services dans un tableau de bord.</p>
+<p>URL :</p>
+<pre><code>
+http://192.168.0.244:3001
+</code></pre>
+<p>Sondes configurees :</p>
+<table>
+<tr><th>Sonde</th><th>Type</th><th>Cible</th></tr>
+<tr><td>Nginx - Site Web</td><td>HTTP(s)</td><td>http://192.168.0.244:8080/health</td></tr>
+<tr><td>Uptime Kuma</td><td>HTTP(s)</td><td>http://192.168.0.244:3001</td></tr>
+<tr><td>Wazuh Dashboard</td><td>HTTP(s)</td><td>https://192.168.0.244</td></tr>
+</table>
+<p>Pour la sonde Wazuh HTTPS, l&#x27;option permettant d&#x27;ignorer les erreurs de certificat SSL/TLS peut etre cochee, car le certificat est auto-signe dans l&#x27;environnement de test.</p>
+<p><strong>Captures :</strong></p>
+<p><figure><img src="image-13.png" alt="creation sonde"><figcaption>creation sonde</figcaption></figure></p>
+<p><figure><img src="image-14.png" alt="moniteur nginx"><figcaption>moniteur nginx</figcaption></figure></p>
+<p><figure><img src="image-15.png" alt="tableau de bord uptime kuma"><figcaption>tableau de bord uptime kuma</figcaption></figure></p>
+<h3>5.4 Wazuh</h3>
+<p>Wazuh constitue la brique SOC du projet. Il permet de centraliser des informations de securite, visualiser des alertes et preparer l&#x27;analyse d&#x27;incidents.</p>
+<p>La stack officielle deployee contient :</p>
+<ul>
+<li>Wazuh Manager : reception et analyse des evenements ;</li>
+<li>Wazuh Indexer : stockage et indexation ;</li>
+<li>Wazuh Dashboard : interface web d&#x27;analyse.</li>
+</ul>
+<p>URL :</p>
+<pre><code>
+https://192.168.0.244
+</code></pre>
+<p>Apres connexion, le tableau de bord affiche les modules de securite comme Threat Hunting, Vulnerability Detection, File Integrity Monitoring, Malware Detection, MITRE ATT&amp;CK et Docker.</p>
+<p>Un agent Wazuh a ensuite ete installe sur la machine Linux supervisee. L&#x27;agent porte le nom <code>kevin-vm</code>, possede l&#x27;identifiant <code>001</code> et apparait avec le statut <code>active</code>. Il remonte les informations de l&#x27;hote, notamment l&#x27;adresse IP <code>192.168.0.244</code>, la version de l&#x27;agent <code>v4.8.2</code> et le systeme Ubuntu 24.04.4 LTS. Cette etape confirme que le manager Wazuh communique correctement avec l&#x27;hote supervise.</p>
+<p><strong>Captures :</strong></p>
+<p><figure><img src="image-16.png" alt="connexion"><figcaption>connexion</figcaption></figure></p>
+<p><figure><img src="image-17.png" alt="accueil"><figcaption>accueil</figcaption></figure></p>
+<p><figure><img src="image-25.png" alt="agent wazuh actif"><figcaption>agent wazuh actif</figcaption></figure></p>
+<h2>6. Securisation</h2>
+<h3>6.1 Script <code>harden-linux.sh</code></h3>
+<p>Le script <code>scripts/harden-linux.sh</code> applique les premieres mesures de durcissement de la machine Linux.</p>
+<p>Il realise les actions suivantes :</p>
+<ul>
+<li>sauvegarde de la configuration SSH ;</li>
+<li>desactivation de l&#x27;acces SSH direct au compte root ;</li>
+<li>desactivation de l&#x27;authentification SSH par mot de passe si les cles sont en place ;</li>
+<li>desactivation du transfert X11 ;</li>
+<li>activation du pare-feu UFW ;</li>
+<li>autorisation uniquement des ports necessaires.</li>
+</ul>
+<p>Commandes :</p>
+<pre><code>
+./scripts/harden-linux.sh
+sudo ufw status verbose
+</code></pre>
+<p>Attention : avant de fermer la session SSH, il faut verifier que la reconnexion fonctionne, surtout si l&#x27;authentification par mot de passe est desactivee.</p>
+<p><strong>Captures :</strong></p>
+<p><figure><img src="image-19.png" alt="script"><figcaption>script</figcaption></figure></p>
+<p><figure><img src="image-20.png" alt="permit"><figcaption>permit</figcaption></figure></p>
+<p><figure><img src="image-18.png" alt="status verbose"><figcaption>status verbose</figcaption></figure></p>
+<h3>6.2 Justification des mesures</h3>
+<p>La desactivation de l&#x27;acces root distant reduit le risque d&#x27;attaque directe sur un compte privilegie. Le pare-feu limite la surface d&#x27;exposition. Les permissions controlees sur les fichiers montes dans les conteneurs evitent de donner des droits d&#x27;ecriture inutiles.</p>
+<h2>7. Supervision et test de panne</h2>
+<p>La supervision est realisee avec Uptime Kuma. Une panne volontaire est generee en stoppant le conteneur Nginx.</p>
+<p>Commandes :</p>
+<pre><code>
+docker stop m1tech-nginx
+docker start m1tech-nginx
+</code></pre>
+<p>Uptime Kuma doit afficher le service Nginx en etat indisponible apres l&#x27;arret, puis de nouveau en ligne apres le redemarrage.</p>
+<p><strong>Captures :</strong></p>
+<p><figure><img src="image-21.png" alt="avant nginx"><figcaption>avant nginx</figcaption></figure></p>
+<p><figure><img src="image-22.png" alt="arret nginx"><figcaption>arret nginx</figcaption></figure></p>
+<p><figure><img src="image-23.png" alt="alerte Uptime Kuma"><figcaption>alerte Uptime Kuma</figcaption></figure></p>
+<p><figure><img src="image-24.png" alt="retour Nginx"><figcaption>retour Nginx</figcaption></figure></p>
+<h2>8. Detection d&#x27;evenements de securite</h2>
+<h3>8.1 Script <code>generate-security-events.sh</code></h3>
+<p>Le script <code>scripts/generate-security-events.sh</code> genere volontairement plusieurs evenements observables :</p>
+<p>1. appels vers des pages inexistantes sur Nginx ;</p>
+<p>2. scan Nmap local si l&#x27;outil est installe ;</p>
+<p>3. tentative SSH avec un utilisateur invalide.</p>
+<p>Commande :</p>
+<pre><code>
+./scripts/generate-security-events.sh
+</code></pre>
+<p>Ces actions servent a produire des traces techniques dans les journaux, afin de demontrer la capacite d&#x27;investigation du mini SOC.</p>
+<h3>8.2 Evenement 1 : acces a une page inexistante</h3>
+<pre><code>
+curl http://localhost:8080/admin-test
+curl http://localhost:8080/doesnotexist
+docker logs m1tech-nginx --tail=50
+</code></pre>
+<p>Les requetes vers <code>/admin-test</code> et <code>/doesnotexist</code> retournent un code HTTP <code>404 Not Found</code>. Les logs Nginx confirment la trace de ces acces avec les lignes <code>GET /admin-test HTTP/1.1&quot; 404</code> et <code>GET /doesnotexist HTTP/1.1&quot; 404</code>. Ce type d&#x27;evenement peut indiquer une recherche de pages d&#x27;administration ou de chemins sensibles par un attaquant.</p>
+<h3>8.3 Evenement 2 : scan Nmap</h3>
+<pre><code>
+nmap -sV -Pn 127.0.0.1
+</code></pre>
+<p>Le scan Nmap permet d&#x27;identifier les ports ouverts sur la machine locale. Les resultats montrent notamment SSH <code>22</code>, Wazuh en HTTPS <code>443</code>, Uptime Kuma <code>3001</code>, Nginx <code>8080</code> et Wazuh Indexer <code>9200</code>. Ce type d&#x27;activite correspond a une phase de reconnaissance : un attaquant peut utiliser ces informations pour cibler les services exposes. La detection de scans permet donc d&#x27;anticiper une tentative d&#x27;intrusion.</p>
+<h3>8.4 Evenement 3 : tentative SSH invalide</h3>
+<pre><code>
+ssh mauvaisuser@127.0.0.1
+sudo tail -n 50 /var/log/auth.log
+</code></pre>
+<p>Une tentative de connexion SSH a ete realisee avec l&#x27;utilisateur inexistant <code>mauvaisuser</code>. La connexion est refusee et les journaux <code>/var/log/auth.log</code> enregistrent plusieurs traces : <code>Invalid user mauvaisuser</code>, <code>Failed password for invalid user mauvaisuser</code> et <code>Connection closed by invalid user mauvaisuser</code>. Ces evenements sont importants a detecter car ils peuvent indiquer une tentative de brute force ou de reconnaissance sur le service SSH.</p>
+<p>Apres installation de l&#x27;agent Wazuh <code>kevin-vm</code>, ces tentatives sont visibles dans le module Threat Hunting. Le tableau de bord affiche notamment <code>Authentication failure</code>, ainsi que des alertes de type <code>sshd: Attempt to login using a non-existent user</code>, <code>PAM: User login failed</code> et <code>syslog: User missed the password more than one time</code>. Ces alertes sont associees a la tactique MITRE <code>Credential Access</code>, ce qui confirme l&#x27;interet de Wazuh pour l&#x27;analyse des tentatives d&#x27;authentification suspectes.</p>
+<p><strong>Captures :</strong></p>
+<p><figure><img src="image-26.png" alt="Nginx"><figcaption>Nginx</figcaption></figure></p>
+<p><figure><img src="image-27.png" alt="Nmap"><figcaption>Nmap</figcaption></figure></p>
+<p><figure><img src="image-28.png" alt="SSH"><figcaption>SSH</figcaption></figure></p>
+<p><figure><img src="image-30.png" alt="auth.log"><figcaption>auth.log</figcaption></figure></p>
+<p><figure><img src="image-31.png" alt="alertes Wazuh"><figcaption>alertes Wazuh</figcaption></figure></p>
+<h2>9. Analyse d&#x27;incident</h2>
+<p>L&#x27;incident retenu est le scan Nmap. Il correspond a une phase de reconnaissance technique.</p>
+<h3>Chronologie</h3>
+<table>
+<tr><th>Heure</th><th>Evenement</th></tr>
+<tr><td>12:35</td><td>Lancement de <code>nmap -sV -Pn 127.0.0.1</code></td></tr>
+<tr><td>12:35</td><td>Identification des ports ouverts</td></tr>
+<tr><td>12:36</td><td>Verification des services exposes avec <code>ss -tulpn</code></td></tr>
+<tr><td>12:42</td><td>Consultation des journaux et du dashboard</td></tr>
+<tr><td>12:59</td><td>Verification des alertes Wazuh liees a l&#x27;authentification</td></tr>
+</table>
+<h3>Analyse technique</h3>
+<p>Le scan Nmap interroge les ports de la machine pour identifier les services actifs et parfois leurs versions. Ces informations peuvent etre utilisees par un attaquant pour selectionner une vulnerabilite connue. Dans le cadre du TP, le scan a permis d&#x27;identifier les services exposes : SSH, Wazuh, Uptime Kuma, Nginx et Wazuh Indexer.</p>
+<h3>Impacts potentiels</h3>
+<ul>
+<li>cartographie des services exposes ;</li>
+<li>identification de versions vulnerables ;</li>
+<li>preparation d&#x27;une attaque ciblee ;</li>
+<li>augmentation du bruit dans les journaux.</li>
+</ul>
+<h3>Actions correctives proposees</h3>
+<ul>
+<li>limiter les ports ouverts ;</li>
+<li>placer les interfaces d&#x27;administration derriere un VPN ;</li>
+<li>activer Fail2Ban ou CrowdSec ;</li>
+<li>utiliser HTTPS avec certificats valides ;</li>
+<li>ajouter des alertes sur les scans repetes ;</li>
+<li>documenter une procedure de reponse aux incidents.</li>
+</ul>
+<h2>10. Perspectives d&#x27;evolution</h2>
+<p>Les ameliorations possibles sont :</p>
+<ul>
+<li>ajout d&#x27;agents Wazuh sur d&#x27;autres hotes Linux ;</li>
+<li>VPN WireGuard pour l&#x27;administration ;</li>
+<li>MFA sur les interfaces critiques ;</li>
+<li>sauvegardes automatisees des volumes Docker ;</li>
+<li>PRA/PCA ;</li>
+<li>gestion des vulnerabilites ;</li>
+<li>reverse proxy HTTPS ;</li>
+<li>integration CrowdSec ou Fail2Ban ;</li>
+<li>centralisation plus complete des journaux.</li>
+</ul>
+<h2>11. Bonus</h2>
+<h3>11.1 Bonus 1 : Fail2Ban</h3>
+<p>Fail2Ban a ete ajoute comme mesure de securite complementaire pour proteger le service SSH contre les tentatives de brute force. L&#x27;outil surveille les journaux d&#x27;authentification, notamment <code>/var/log/auth.log</code>, et peut bannir temporairement une adresse IP apres plusieurs echecs de connexion.</p>
+<p>Cette mesure est coherente avec les tests realises dans le projet, car plusieurs tentatives SSH invalides ont ete generees avec l&#x27;utilisateur inexistant <code>mauvaisuser</code>. Fail2Ban permet donc d&#x27;automatiser une premiere reaction defensive face a ce type de comportement.</p>
+<p>Commandes d&#x27;installation :</p>
+<pre><code>
+sudo apt update
+sudo apt install -y fail2ban
+sudo systemctl enable fail2ban
+sudo systemctl start fail2ban
+sudo systemctl status fail2ban
+</code></pre>
+<p>Configuration locale recommandee :</p>
+<pre><code>
+sudo nano /etc/fail2ban/jail.local
+</code></pre>
+<p>Contenu du fichier :</p>
+<pre><code>
+[sshd]
+enabled = true
+port = ssh
+logpath = /var/log/auth.log
+maxretry = 3
+findtime = 10m
+bantime = 15m
+</code></pre>
+<p>Application et verification :</p>
+<pre><code>
+sudo systemctl restart fail2ban
+sudo fail2ban-client status
+sudo fail2ban-client status sshd
+</code></pre>
+<p><strong>Captures conseillees :</strong></p>
+<p><figure><img src="image-37.png" alt="sudo systemctl status fail2ban"><figcaption>sudo systemctl status fail2ban</figcaption></figure>;</p>
+<p><figure><img src="image-38.png" alt="sudo fail2ban-client status"><figcaption>sudo fail2ban-client status</figcaption></figure></p>
+<p><figure><img src="image-39.png" alt="sudo fail2ban-client status sshd"><figcaption>sudo fail2ban-client status sshd</figcaption></figure></p>
+<ul>
+<li>eventuellement une tentative SSH invalide suivie du compteur d&#x27;echecs Fail2Ban.</li>
+</ul>
+<h3>11.2 Bonus 2 : Automatisation des controles</h3>
+<p>Un script d&#x27;automatisation a ete ajoute dans le dossier <code>scripts/</code> afin de verifier rapidement l&#x27;etat general de l&#x27;infrastructure. Le script s&#x27;appelle :</p>
+<pre><code>
+scripts/check-services.sh
+</code></pre>
+<p>Il realise les controles suivants :</p>
+<ul>
+<li>liste des conteneurs Docker actifs ;</li>
+<li>ports exposes sur la machine ;</li>
+<li>etat du pare-feu UFW ;</li>
+<li>etat de Fail2Ban et de la jail SSH ;</li>
+<li>tests HTTP/HTTPS sur Nginx, Uptime Kuma et Wazuh.</li>
+</ul>
+<p>Commandes :</p>
+<pre><code>
+cd ~/mini-soc-m1
+chmod +x scripts/check-services.sh
+./scripts/check-services.sh
+</code></pre>
+<p>Ce script facilite les controles de maintenance et rend les verifications reproductibles. Il permet aussi de fournir rapidement des preuves techniques pour les annexes du projet.</p>
+<p><strong>Captures conseillees :</strong></p>
+<ul>
+<li>execution complete de <code>./scripts/check-services.sh</code> ;</li>
+<p><figure><img src="image-40.png" alt="docker"><figcaption>docker</figcaption></figure></p>
+<p><figure><img src="image-41.png" alt="port"><figcaption>port</figcaption></figure></p>
+<p><figure><img src="image-42.png" alt="ufw"><figcaption>ufw</figcaption></figure></p>
+<p><figure><img src="image-43.png" alt="f2b"><figcaption>f2b</figcaption></figure></p>
+<p><figure><img src="image-44.png" alt="https"><figcaption>https</figcaption></figure></p>
+</ul>
+<h2>12. Conclusion</h2>
+<p>Le projet a permis de deployer une premiere plateforme de supervision et de detection adaptee a une PME. Nginx, MariaDB et Uptime Kuma fournissent les services de demonstration et de supervision. Wazuh, deploye via sa stack officielle single-node, apporte la brique SOC avec un dashboard fonctionnel en HTTPS et un agent actif sur la machine Linux.</p>
+<p>Cette infrastructure reste volontairement simple, mais elle est documentee, reproductible et evolutive. Les bonus Fail2Ban et automatisation renforcent la securite SSH et facilitent l&#x27;exploitation quotidienne. L&#x27;ensemble constitue une base solide pour renforcer progressivement la maturite cyber de M1Tech Solutions.</p></body></html>

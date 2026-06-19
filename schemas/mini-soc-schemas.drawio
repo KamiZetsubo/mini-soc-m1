@@ -1,0 +1,104 @@
+<mxfile host="app.diagrams.net" modified="2026-06-19T00:00:00.000Z" agent="Codex" version="24.7.17" type="device">
+  <diagram id="architecture-reseau" name="Architecture reseau">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title-r" value="Architecture reseau - Mini SOC M1Tech" style="text;html=1;strokeColor=none;fillColor=none;fontSize=24;fontStyle=1" vertex="1" parent="1"><mxGeometry x="420" y="20" width="520" height="40" as="geometry"/></mxCell>
+        <mxCell id="admin-r" value="Administrateur SOC&lt;br&gt;Navigateur + SSH" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" vertex="1" parent="1"><mxGeometry x="40" y="430" width="180" height="80" as="geometry"/></mxCell>
+        <mxCell id="host-r" value="Serveur Linux Ubuntu&lt;br&gt;192.168.0.244" style="swimlane;html=1;whiteSpace=wrap;startSize=32;fillColor=#f8f9fa;strokeColor=#666666;fontStyle=1" vertex="1" parent="1"><mxGeometry x="300" y="100" width="1180" height="760" as="geometry"/></mxCell>
+        <mxCell id="ufw-r" value="Pare-feu UFW&lt;br&gt;Autorise : 22, 443, 3001, 8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1" vertex="1" parent="host-r"><mxGeometry x="40" y="90" width="250" height="70" as="geometry"/></mxCell>
+        <mxCell id="mini-r" value="Projet mini-soc-m1" style="swimlane;html=1;whiteSpace=wrap;startSize=28;fillColor=#e1f5fe;strokeColor=#0288d1;fontStyle=1" vertex="1" parent="host-r"><mxGeometry x="340" y="70" width="360" height="300" as="geometry"/></mxCell>
+        <mxCell id="nginx-r" value="m1tech-nginx&lt;br&gt;HTTP 8080 -&gt; 80" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" vertex="1" parent="mini-r"><mxGeometry x="40" y="55" width="280" height="60" as="geometry"/></mxCell>
+        <mxCell id="kuma-r" value="m1tech-uptime-kuma&lt;br&gt;HTTP 3001" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" vertex="1" parent="mini-r"><mxGeometry x="40" y="130" width="280" height="60" as="geometry"/></mxCell>
+        <mxCell id="mariadb-r" value="m1tech-mariadb&lt;br&gt;3306 interne Docker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" vertex="1" parent="mini-r"><mxGeometry x="40" y="205" width="280" height="60" as="geometry"/></mxCell>
+        <mxCell id="wazuh-r" value="Stack officielle Wazuh single-node" style="swimlane;html=1;whiteSpace=wrap;startSize=28;fillColor=#f3e5f5;strokeColor=#9673a6;fontStyle=1" vertex="1" parent="host-r"><mxGeometry x="760" y="70" width="360" height="300" as="geometry"/></mxCell>
+        <mxCell id="wdash-r" value="Wazuh Dashboard&lt;br&gt;HTTPS 443 -&gt; 5601" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1" vertex="1" parent="wazuh-r"><mxGeometry x="40" y="55" width="280" height="60" as="geometry"/></mxCell>
+        <mxCell id="wmanager-r" value="Wazuh Manager&lt;br&gt;1514 / 1515 / 55000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1" vertex="1" parent="wazuh-r"><mxGeometry x="40" y="130" width="280" height="60" as="geometry"/></mxCell>
+        <mxCell id="windexer-r" value="Wazuh Indexer&lt;br&gt;9200 interne" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1" vertex="1" parent="wazuh-r"><mxGeometry x="40" y="205" width="280" height="60" as="geometry"/></mxCell>
+        <mxCell id="agent-r" value="Wazuh Agent&lt;br&gt;kevin-vm - ID 001" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1" vertex="1" parent="host-r"><mxGeometry x="450" y="500" width="250" height="70" as="geometry"/></mxCell>
+        <mxCell id="logs-r" value="Journaux locaux&lt;br&gt;/var/log/auth.log&lt;br&gt;logs Nginx" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="host-r"><mxGeometry x="450" y="620" width="250" height="90" as="geometry"/></mxCell>
+        <mxCell id="e1-r" value="SSH 22" style="endArrow=block;html=1;rounded=0;strokeWidth=2" edge="1" parent="1" source="admin-r" target="ufw-r"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2-r" value="HTTP 8080 / 3001&lt;br&gt;HTTPS 443" style="endArrow=block;html=1;rounded=0;strokeWidth=2" edge="1" parent="1" source="admin-r" target="ufw-r"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3-r" value="8080" style="endArrow=block;html=1;rounded=0" edge="1" parent="host-r" source="ufw-r" target="nginx-r"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4-r" value="3001" style="endArrow=block;html=1;rounded=0" edge="1" parent="host-r" source="ufw-r" target="kuma-r"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5-r" value="443" style="endArrow=block;html=1;rounded=0" edge="1" parent="host-r" source="ufw-r" target="wdash-r"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6-r" value="sonde /health" style="endArrow=block;html=1;rounded=0;dashed=1" edge="1" parent="host-r" source="kuma-r" target="nginx-r"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7-r" value="logs" style="endArrow=block;html=1;rounded=0" edge="1" parent="host-r" source="logs-r" target="agent-r"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8-r" value="evenements" style="endArrow=block;html=1;rounded=0" edge="1" parent="host-r" source="agent-r" target="wmanager-r"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9-r" value="indexation" style="endArrow=block;html=1;rounded=0" edge="1" parent="wazuh-r" source="wmanager-r" target="windexer-r"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="architecture-logique" name="Architecture logique">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title-l" value="Architecture logique - Supervision et detection" style="text;html=1;strokeColor=none;fillColor=none;fontSize=24;fontStyle=1" vertex="1" parent="1"><mxGeometry x="430" y="20" width="540" height="40" as="geometry"/></mxCell>
+        <mxCell id="admin-l" value="Administrateur / Analyste SOC" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" vertex="1" parent="1"><mxGeometry x="60" y="430" width="210" height="70" as="geometry"/></mxCell>
+        <mxCell id="sup-l" value="Supervision disponibilite" style="swimlane;html=1;whiteSpace=wrap;startSize=28;fillColor=#e1f5fe;strokeColor=#0288d1;fontStyle=1" vertex="1" parent="1"><mxGeometry x="340" y="100" width="330" height="300" as="geometry"/></mxCell>
+        <mxCell id="svc-l" value="Services supervises" style="swimlane;html=1;whiteSpace=wrap;startSize=28;fillColor=#e8f5e9;strokeColor=#43a047;fontStyle=1" vertex="1" parent="1"><mxGeometry x="340" y="520" width="330" height="300" as="geometry"/></mxCell>
+        <mxCell id="logs-l" value="Sources de journaux" style="swimlane;html=1;whiteSpace=wrap;startSize=28;fillColor=#fff8e1;strokeColor=#f9a825;fontStyle=1" vertex="1" parent="1"><mxGeometry x="760" y="520" width="330" height="300" as="geometry"/></mxCell>
+        <mxCell id="det-l" value="Detection securite Wazuh" style="swimlane;html=1;whiteSpace=wrap;startSize=28;fillColor=#f3e5f5;strokeColor=#8e24aa;fontStyle=1" vertex="1" parent="1"><mxGeometry x="1160" y="100" width="360" height="720" as="geometry"/></mxCell>
+        <mxCell id="kuma-l" value="Uptime Kuma" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b3e5fc;strokeColor=#0288d1;fontStyle=1" vertex="1" parent="sup-l"><mxGeometry x="45" y="60" width="240" height="55" as="geometry"/></mxCell>
+        <mxCell id="probe1-l" value="Sonde Nginx&lt;br&gt;GET /health" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b3e5fc;strokeColor=#0288d1" vertex="1" parent="sup-l"><mxGeometry x="45" y="135" width="240" height="55" as="geometry"/></mxCell>
+        <mxCell id="probe2-l" value="Sonde Wazuh&lt;br&gt;HTTPS 443" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b3e5fc;strokeColor=#0288d1" vertex="1" parent="sup-l"><mxGeometry x="45" y="210" width="240" height="55" as="geometry"/></mxCell>
+        <mxCell id="web-l" value="Nginx&lt;br&gt;Site web" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c8e6c9;strokeColor=#43a047;fontStyle=1" vertex="1" parent="svc-l"><mxGeometry x="45" y="60" width="240" height="55" as="geometry"/></mxCell>
+        <mxCell id="db-l" value="MariaDB&lt;br&gt;Base metier" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c8e6c9;strokeColor=#43a047" vertex="1" parent="svc-l"><mxGeometry x="45" y="135" width="240" height="55" as="geometry"/></mxCell>
+        <mxCell id="ssh-l" value="SSH&lt;br&gt;Administration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c8e6c9;strokeColor=#43a047" vertex="1" parent="svc-l"><mxGeometry x="45" y="210" width="240" height="55" as="geometry"/></mxCell>
+        <mxCell id="nglogs-l" value="Logs Nginx&lt;br&gt;HTTP 200 / 404" style="shape=document;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="logs-l"><mxGeometry x="45" y="55" width="240" height="65" as="geometry"/></mxCell>
+        <mxCell id="auth-l" value="/var/log/auth.log&lt;br&gt;SSH / sudo / PAM" style="shape=document;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="logs-l"><mxGeometry x="45" y="135" width="240" height="65" as="geometry"/></mxCell>
+        <mxCell id="sys-l" value="Journaux systeme&lt;br&gt;syslog / agent" style="shape=document;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="logs-l"><mxGeometry x="45" y="215" width="240" height="65" as="geometry"/></mxCell>
+        <mxCell id="agent-l" value="Wazuh Agent&lt;br&gt;kevin-vm" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1bee7;strokeColor=#8e24aa;fontStyle=1" vertex="1" parent="det-l"><mxGeometry x="60" y="70" width="240" height="55" as="geometry"/></mxCell>
+        <mxCell id="manager-l" value="Wazuh Manager&lt;br&gt;Correlation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1bee7;strokeColor=#8e24aa;fontStyle=1" vertex="1" parent="det-l"><mxGeometry x="60" y="155" width="240" height="55" as="geometry"/></mxCell>
+        <mxCell id="index-l" value="Wazuh Indexer&lt;br&gt;Stockage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1bee7;strokeColor=#8e24aa;fontStyle=1" vertex="1" parent="det-l"><mxGeometry x="60" y="240" width="240" height="55" as="geometry"/></mxCell>
+        <mxCell id="dash-l" value="Wazuh Dashboard&lt;br&gt;Threat Hunting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1bee7;strokeColor=#8e24aa;fontStyle=1" vertex="1" parent="det-l"><mxGeometry x="60" y="325" width="240" height="55" as="geometry"/></mxCell>
+        <mxCell id="alert-l" value="Alertes visibles&lt;br&gt;Authentication failure&lt;br&gt;Credential Access" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1" vertex="1" parent="det-l"><mxGeometry x="60" y="450" width="240" height="90" as="geometry"/></mxCell>
+        <mxCell id="le1" value="" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="admin-l" target="kuma-l"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="le2" value="" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="admin-l" target="dash-l"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="le3" value="" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="kuma-l" target="probe1-l"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="le4" value="" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="probe1-l" target="web-l"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="le5" value="" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="web-l" target="nglogs-l"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="le6" value="" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="ssh-l" target="auth-l"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="le7" value="" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="nglogs-l" target="agent-l"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="le8" value="" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="auth-l" target="agent-l"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="le9" value="" style="endArrow=block;html=1;rounded=0" edge="1" parent="det-l" source="agent-l" target="manager-l"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="le10" value="" style="endArrow=block;html=1;rounded=0" edge="1" parent="det-l" source="manager-l" target="index-l"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="le11" value="" style="endArrow=block;html=1;rounded=0" edge="1" parent="det-l" source="index-l" target="dash-l"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="le12" value="" style="endArrow=block;html=1;rounded=0" edge="1" parent="det-l" source="manager-l" target="alert-l"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="cartographie-flux" name="Cartographie des flux">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title-f" value="Cartographie des flux - Mini SOC" style="text;html=1;strokeColor=none;fillColor=none;fontSize=24;fontStyle=1" vertex="1" parent="1"><mxGeometry x="520" y="20" width="420" height="40" as="geometry"/></mxCell>
+        <mxCell id="admin-f" value="Administrateur" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" vertex="1" parent="1"><mxGeometry x="70" y="390" width="140" height="90" as="geometry"/></mxCell>
+        <mxCell id="nginx-f" value="Nginx&lt;br&gt;8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" vertex="1" parent="1"><mxGeometry x="330" y="130" width="190" height="70" as="geometry"/></mxCell>
+        <mxCell id="kuma-f" value="Uptime Kuma&lt;br&gt;3001" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" vertex="1" parent="1"><mxGeometry x="330" y="300" width="190" height="70" as="geometry"/></mxCell>
+        <mxCell id="ssh-f" value="SSH&lt;br&gt;22" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" vertex="1" parent="1"><mxGeometry x="330" y="470" width="190" height="70" as="geometry"/></mxCell>
+        <mxCell id="wazuh-f" value="Wazuh Dashboard&lt;br&gt;443" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1" vertex="1" parent="1"><mxGeometry x="330" y="640" width="190" height="70" as="geometry"/></mxCell>
+        <mxCell id="logs-f" value="Logs&lt;br&gt;Nginx + auth.log" style="shape=document;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="1"><mxGeometry x="680" y="300" width="210" height="90" as="geometry"/></mxCell>
+        <mxCell id="agent-f" value="Wazuh Agent&lt;br&gt;kevin-vm" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1" vertex="1" parent="1"><mxGeometry x="680" y="480" width="210" height="70" as="geometry"/></mxCell>
+        <mxCell id="manager-f" value="Wazuh Manager" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1" vertex="1" parent="1"><mxGeometry x="1040" y="300" width="210" height="70" as="geometry"/></mxCell>
+        <mxCell id="indexer-f" value="Wazuh Indexer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1" vertex="1" parent="1"><mxGeometry x="1040" y="440" width="210" height="70" as="geometry"/></mxCell>
+        <mxCell id="alerts-f" value="Alertes&lt;br&gt;SSH failed login&lt;br&gt;HTTP 404&lt;br&gt;Scan Nmap" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1" vertex="1" parent="1"><mxGeometry x="1300" y="360" width="210" height="110" as="geometry"/></mxCell>
+        <mxCell id="fe1" value="HTTP 8080" style="endArrow=block;html=1;rounded=0;strokeWidth=2" edge="1" parent="1" source="admin-f" target="nginx-f"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="fe2" value="HTTP 3001" style="endArrow=block;html=1;rounded=0;strokeWidth=2" edge="1" parent="1" source="admin-f" target="kuma-f"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="fe3" value="SSH 22" style="endArrow=block;html=1;rounded=0;strokeWidth=2" edge="1" parent="1" source="admin-f" target="ssh-f"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="fe4" value="HTTPS 443" style="endArrow=block;html=1;rounded=0;strokeWidth=2" edge="1" parent="1" source="admin-f" target="wazuh-f"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="fe5" value="GET /health" style="endArrow=block;html=1;rounded=0;dashed=1" edge="1" parent="1" source="kuma-f" target="nginx-f"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="fe6" value="404 / auth" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="nginx-f" target="logs-f"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="fe7" value="auth.log" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="ssh-f" target="logs-f"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="fe8" value="collecte" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="logs-f" target="agent-f"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="fe9" value="evenements" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="agent-f" target="manager-f"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="fe10" value="indexation" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="manager-f" target="indexer-f"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="fe11" value="correlation" style="endArrow=block;html=1;rounded=0" edge="1" parent="1" source="manager-f" target="alerts-f"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="fe12" value="consultation" style="endArrow=block;html=1;rounded=0;dashed=1" edge="1" parent="1" source="wazuh-f" target="indexer-f"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

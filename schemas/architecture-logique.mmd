@@ -1,0 +1,51 @@
+flowchart TB
+  Admin["Administrateur / Analyste SOC"]
+
+  subgraph Supervision["Supervision disponibilite"]
+    Kuma["Uptime Kuma"]
+    ProbeWeb["Sonde Nginx\nGET /health"]
+    ProbeWazuh["Sonde Wazuh\nHTTPS 443"]
+  end
+
+  subgraph Services["Services supervises"]
+    Web["Nginx\nSite web M1Tech"]
+    DB["MariaDB\nBase metier interne"]
+    SSH["Service SSH\nAcces administration"]
+  end
+
+  subgraph Logs["Sources de journaux"]
+    NginxLogs["Logs Nginx\nHTTP 200/404"]
+    AuthLogs["/var/log/auth.log\nSSH, sudo, PAM"]
+    SystemLogs["Journaux systeme\nsyslog / agent"]
+  end
+
+  subgraph Detection["Detection securite Wazuh"]
+    Agent["Wazuh Agent\nkevin-vm / ID 001"]
+    Manager["Wazuh Manager\ncorrelation"]
+    Indexer["Wazuh Indexer\nstockage"]
+    Dashboard["Wazuh Dashboard\nThreat Hunting"]
+  end
+
+  Admin --> Kuma
+  Admin --> Dashboard
+  Admin --> SSH
+
+  Kuma --> ProbeWeb --> Web
+  Kuma --> ProbeWazuh --> Dashboard
+  Web --> DB
+
+  Web --> NginxLogs
+  SSH --> AuthLogs
+  Services --> SystemLogs
+
+  NginxLogs --> Agent
+  AuthLogs --> Agent
+  SystemLogs --> Agent
+  Agent --> Manager --> Indexer
+  Dashboard --> Manager
+  Dashboard --> Indexer
+
+  Manager --> AlertSSH["Alertes SSH\nCredential Access"]
+  Manager --> AlertHTTP["Evenements HTTP\n404 / chemins sensibles"]
+  Manager --> AlertRecon["Reconnaissance\nscan Nmap"]
+
